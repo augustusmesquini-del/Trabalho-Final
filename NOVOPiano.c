@@ -2,63 +2,123 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include <conio.h> 
+#include <conio.h>
+#include <ctype.h>
 
-#define DO4  261
-#define RE4  293
-#define MI4  329
-#define FA4  349
-#define SOL4 392
-#define LA4  440
-#define SI4  493
-#define DO5  523
+// Struct que representa uma nota musical
+typedef struct
+{
+    char nome[3];      // Exemplo: "C", "C#", "D"
+    int oitava;        // Exemplo: 4, 5, 3
+    double frequencia; // Frequencia em Hz
+} Nota;
 
-DWORD WINAPI tocarThread(LPVOID freq) {
-    Beep((int)(intptr_t)freq, 200);
+Nota notas_base[] = {
+    {"C", 4, 261.63}, // 0 DO
+    {"C#", 4, 277.18},
+    {"D", 4, 293.66}, // 2 RE
+    {"D#", 4, 311.13},
+    {"E", 4, 329.63}, // 4 MI
+    {"F", 4, 349.23}, // 5 FA
+    {"F#", 4, 369.99},
+    {"G", 4, 392.00}, // 7 SOL
+    {"G#", 4, 415.30},
+    {"A", 4, 440.00}, // 9 LA
+    {"A#", 4, 466.16},
+    {"B", 4, 493.88}, // 10 SI
+    {"C", 5, 523.25}  // 11 DO (oitava acima)
+};
+
+// struct que une uma Nota, uma tecla do keyboard e um arquivo
+typedef struct
+{
+    Nota nota;
+    char tecla;
+    FILE *arquivo;
+} NotaAsciiTecla;
+
+typedef struct
+{
+    Nota nota;
+    int duracao;
+} NotaTemporizada;
+
+typedef struct
+{
+    double frequencia;
+    int duracao;
+} ParametroNota;
+
+DWORD WINAPI tocarThread(LPVOID lpParam)
+{
+    ParametroNota *p = (ParametroNota *)lpParam;
+    Beep(p->frequencia, 200);
+    Sleep(p->duracao);
+    free(lpParam);
     return 0;
 }
 
-void tocarNota(char tecla) {
-    int freq = 0;
-
-    switch(tecla) {
-        case 's': case 'S': freq = DO4; break;
-        case 'd': case 'D': freq = RE4; break;
-        case 'f': case 'F': freq = MI4; break;
-        case 'g': case 'G': freq = FA4; break;
-        case 'h': case 'H': freq = SOL4; break;
-        case 'j': case 'J': freq = LA4; break;
-        case 'k': case 'K': freq = SI4; break;
-        case 'l': case 'L': freq = DO5; break;
-    }
-
-    if (freq != 0) {
-        CreateThread(NULL, 0, tocarThread, (LPVOID)(intptr_t)freq, 0, NULL);
-    }
-}
-
-
-typedef struct{
+typedef struct
+{
     int varLinha;
 } NumeroLinha;
 
 NumeroLinha *numerolinha;
 
+FILE *getFileFromNota(const NotaAsciiTecla *notas_mapa, Nota nota)
+{
+    for (int i = 0; i < 8; i++)
+    {
+        if (strcmp(notas_mapa[i].nota.nome, nota.nome) == 0 && notas_mapa[i].nota.oitava == nota.oitava)
+        {
+            return notas_mapa[i].arquivo;
+        }
+    }
+    return NULL;
+};
 
-int main(){
+Nota getNotaFromTecla(const NotaAsciiTecla *notas_mapa, char tecla)
+{
+    for (int i = 0; i < 8; i++)
+    {
+        if (notas_mapa[i].tecla == tecla)
+        {
+            return notas_mapa[i].nota;
+        }
+    }
+    Nota nota_invalida = (Nota){"", -1, -1.0};
+    return nota_invalida;
+};
+
+Nota tocarNotaFromTecla(const NotaAsciiTecla *notas_mapa, char tecla, int duracao)
+{
+    char tecla_lower = tolower(tecla);
+    Nota nota_a_tocar = getNotaFromTecla(notas_mapa, tecla_lower);
+    if (nota_a_tocar.frequencia != -1.0)
+    {
+        ParametroNota *p = malloc(sizeof(ParametroNota));
+        p->frequencia = (double)(nota_a_tocar.frequencia);
+        p->duracao = duracao;
+        CreateThread(NULL, 0, tocarThread, p, 0, NULL);
+    }
+    return nota_a_tocar;
+};
+
+void tocarNotaFromNota(const NotaAsciiTecla *notas_mapa, NotaTemporizada nota_a_tocar)
+{
+
+    if (nota_a_tocar.nota.frequencia != -1.0)
+    {
+        ParametroNota *p = malloc(sizeof(ParametroNota));
+        p->frequencia = (double)(nota_a_tocar.nota.frequencia);
+        p->duracao = nota_a_tocar.duracao;
+        CreateThread(NULL, 0, tocarThread, p, 0, NULL);
+    }
+};
+
+int main()
+{
     FILE *arq;
-    FILE *mus1;
-    FILE *mus2;
-    FILE *mus3;
-    FILE *mus4;
-    FILE *donota;
-    FILE *do8;
-    FILE *fa;
-    FILE *la;
-    FILE *mi;
-    FILE *re;
-    FILE *si;
-    FILE *sol;
 
     numerolinha = malloc(10 * sizeof(NumeroLinha));
 
@@ -66,17 +126,20 @@ int main(){
     int numlinha = 1;
     char c;
     char gravar;
-    char linha1[10], linha2[10];
-    
+    char linha1[100], linha2[100];
+
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
-    
-    for(int i=0; i<10; i++){
+
+    for (int i = 0; i < 10; i++)
+    {
         numerolinha[i].varLinha = 0;
     }
 
-    while ((c = fgetc(arq)) != EOF) {
-        if (numlinha == 1060) {
+    while ((c = fgetc(arq)) != EOF)
+    {
+        if (numlinha == 1060)
+        {
             Sleep(5000);
             system("cls");
         }
@@ -84,7 +147,7 @@ int main(){
         numlinha++;
     }
     fclose(arq);
-    
+
     int resposta;
     printf("Escolha o modo a jogar: \n");
     printf("1 - Fácil\n");
@@ -96,201 +159,135 @@ int main(){
     getchar();
 
     system("cls");
-    
-    mus1 = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\musica1.txt", "r");
-    mus2 = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\musica2.txt", "r");
-    mus3 = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\musica3.txt", "r");
-    mus4 = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\musica4.txt", "r");
 
-    donota = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\do.txt", "r");
-    do8 = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\do9.txt", "r");
-    fa = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\fa.txt", "r");
-    la = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\la.txt", "r");
-    mi = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\mi.txt", "r");
-    re = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\re.txt", "r");
-    si = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\si.txt", "r");
-    sol = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\sol.txt", "r");
-
-    
     arq = fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\ArquivoUsuario.txt", "w+");
 
-    switch(resposta){
+    NotaAsciiTecla notas_mapa[8] = {
+        {notas_base[0], 's', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\do.txt", "r")},
+        {notas_base[2], 'd', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\re.txt", "r")},
+        {notas_base[4], 'f', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\mi.txt", "r")},
+        {notas_base[5], 'g', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\fa.txt", "r")},
+        {notas_base[7], 'h', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\sol.txt", "r")},
+        {notas_base[9], 'j', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\la.txt", "r")},
+        {notas_base[10], 'k', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\si.txt", "r")},
+        {notas_base[11], 'l', fopen("C:\\Users\\Augustus\\Desktop\\Trabalhos Uenp\\Programacao\\Programacao Disco(C)\\Trabalho Final\\Notas\\do8.txt", "r")},
+    };
 
-        case 1:
+    NotaTemporizada musica1[6] = {
+        // do re mi fa fa fa
+        {notas_base[0], 500},
+        {notas_base[2], 300},
+        {notas_base[4], 100},
+        {notas_base[5], 500},
+        {notas_base[5], 300},
+        {notas_base[5], 100},
+    };
 
+    NotaTemporizada musica2[7] = {
+        // 
+        {notas_base[0], 200},
+        {notas_base[0], 200},
+        {notas_base[7], 200},
+        {notas_base[7], 200},
+        {notas_base[9], 200},
+        {notas_base[9], 200},
+        {notas_base[7], 200},
+    };
 
-            for(int i=0; i<6; i++){   
+    NotaTemporizada musica3[15] = {
+        // 
+        {notas_base[4], 200},
+        {notas_base[4], 200},
+        {notas_base[5], 200},
+        {notas_base[7], 200},
+        {notas_base[7], 200},
+        {notas_base[5], 200},
+        {notas_base[4], 200},
+        {notas_base[2], 200},
+        {notas_base[0], 200},
+        {notas_base[0], 200},
+        {notas_base[2], 200},
+        {notas_base[4], 200},
+        {notas_base[4], 200},
+        {notas_base[2], 200},
+        {notas_base[2], 200},
+    };
 
-                if(i==0){
-                    rewind(donota);
-                    while ((c = fgetc(donota)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==1){
-                    rewind(re);
-                    while ((c = fgetc(re)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==2){
-                    rewind(mi);
-                    while ((c = fgetc(mi)) != EOF) {
-                        putchar(c);
-                    }
-                }else{
-                    rewind(fa);
-                    while ((c = fgetc(fa)) != EOF) {
-                        putchar(c);
-                    }
-                }
-
-                gravar = _getch(); 
-                tocarNota(gravar);
-                fputc(gravar, arq);
-                Sleep(1);
-                system("cls");
-                Sleep(1);
-            }
-            rewind(arq);
-
-            fgets(linha2, sizeof(linha2), arq);
-            fgets(linha1, sizeof(linha1), mus1);
-
-            if (strcmp(linha1, linha2) == 0)
-                printf("As primeiras linhas da música 1 são iguais.\n");
-
-            Sleep(50000);
-            break;
-
-        case 2:
-            for(int i=0; i<7; i++){   
-                
-                if(i==0 || i==1){
-                    rewind(donota);
-                    while ((c = fgetc(donota)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==2 || i==3 || i==6){
-                    rewind(sol);
-                    while ((c = fgetc(sol)) != EOF) {
-                        putchar(c);
-                    }
-                }else{
-                    rewind(la);
-                    while ((c = fgetc(la)) != EOF) {
-                        putchar(c);  
-                    }
-                }
-
-                gravar = _getch();
-                tocarNota(gravar);
-                fputc(gravar, arq);
-                Sleep(1000);
-                system("cls");
-            }
-            rewind(arq);
-
-            fgets(linha2, sizeof(linha2), arq);
-            fgets(linha1, sizeof(linha1), mus2);
-
-            if (strcmp(linha1, linha2) == 0)
-                printf("As primeiras linhas da música 2 são iguais.\n");
-
-            Sleep(50000);
-            break;
-
-        case 3:
-            for(int i=0; i<15; i++){   
-                
-                if(i==0 || i==1 || i==6 || i==11 || i==12){
-                    rewind(mi);
-                    while ((c = fgetc(mi)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==2 || i==5){
-                    rewind(fa);
-                    while ((c = fgetc(fa)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==3 || i==4){
-                    rewind(sol);
-                    while ((c = fgetc(sol)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==7 || i==10 || i==13 || i==14){
-                    rewind(re);
-                    while ((c = fgetc(re)) != EOF) {
-                        putchar(c);
-                    }
-                }else if(i==8 || i==9){
-                    rewind(donota);
-                    while ((c = fgetc(donota)) != EOF) {
-                        putchar(c);
-                    }
-                }
-
-                gravar = _getch(); 
-                tocarNota(gravar);
-                fputc(gravar, arq);
-                Sleep(1000);
-                system("cls");
-            }
-            rewind(arq);
-
-            fgets(linha2, sizeof(linha2), arq);
-            fgets(linha1, sizeof(linha1), mus3);
-
-            if (strcmp(linha1, linha2) == 0)
-                printf("As primeiras linhas da música 3 são iguais.\n");
-
-            Sleep(50000);
-            break;
-
-        case 4:
-            for(int i=0; i<10; i++){    
-                gravar = _getch();
-                tocarNota(gravar);
-                fputc(gravar, arq);
-                Sleep(1000);
-                system("cls");
-            }
-            rewind(arq);
-
-            fgets(linha2, sizeof(linha2), arq);
-            fgets(linha1, sizeof(linha1), mus4);
-
-            if (strcmp(linha1, linha2) == 0)
-                printf("As primeiras linhas da música 4 são iguais.\n");
-
-            Sleep(50000);
-            break;
-
-        case 5:
-            while(gravar != 'q'){    
-                gravar = _getch(); 
-                tocarNota(gravar);
-                fputc(gravar, arq);
-                Sleep(1000);
-                system("cls");
-            }
-            break;
+    int progresso = 0;
+    int tentativas_erradas = 0;
+    NotaTemporizada *musica;
+    int nr_notas;
+    int max_erros = 5;
+    switch (resposta)
+    {
+    case 1:
+        musica = musica1;
+        nr_notas = 6;
+        break;
+    case 2:
+        musica = musica2;
+        nr_notas = 7;
+        break;
+    case 3:
+        musica = musica3;
+        nr_notas = 15;
+        break;
+    // case 4: musica = musica4;
+    // case 5: musica = musica5;
+    default:
+        break;
     }
 
-    fclose(mus1);
-    fclose(mus2);
-    fclose(mus3);
-    fclose(mus4);
+    while (1)
+    {
+        Nota nota_atual = musica[progresso].nota;
+        int duracao = musica[progresso].duracao;
+        FILE *nota_arquivo = getFileFromNota(notas_mapa, nota_atual);
+        rewind(nota_arquivo);
+        while ((c = fgetc(nota_arquivo)) != EOF)
+        {
+            putchar(c);
+        }
+        Sleep(50);
+        gravar = _getch();
+        Nota nota_tocada = tocarNotaFromTecla(notas_mapa, gravar, duracao);
+        Sleep(500);
+        if (nota_atual.frequencia == nota_tocada.frequencia)
+        {
+            progresso++;
+            tentativas_erradas = 0;
+        }
+        else
+        {
+            tentativas_erradas++;
+            progresso = 0;
+        }
+        if (progresso == nr_notas || tentativas_erradas == max_erros - 1)
+        {
+            break;
+        }
+        printf("\n>>> progresso = %d, erros = %d\n", progresso, tentativas_erradas);
+    }
+
+    if (progresso == nr_notas)
+    {
+        printf("\nAs primeiras linhas da musica 1 sao iguais! Parabens!!!\n");
+        Sleep(500);
+        for (int jj = 0; jj < nr_notas; jj++)
+        {
+            printf("\n%d %s %d,", jj, musica[jj].nota.nome, musica[jj].nota.oitava);
+            tocarNotaFromNota(notas_mapa, musica[jj]);
+            Sleep(500);
+            printf(" %d", jj);
+        }
+        printf("\n");
+    }
+    else
+    {
+        printf("Errou demais! Fracassado!!!\n");
+    }
+
     fclose(arq);
-
-    fclose(donota);
-    fclose(do8);
-    fclose(fa);
-    fclose(la);
-    fclose(mi);
-    fclose(re);
-    fclose(si);
-    fclose(sol);
-
-    
     free(numerolinha);
 
     return 0;
