@@ -1,0 +1,82 @@
+Código Piano 2
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+
+int main(){
+    FILE *arq;
+    FILE *arqUsuario;
+    FILE *mus1;
+    FILE *mus2;
+    FILE *mus3;
+    arq = fopen("apresentacao.txt", "r");
+    int numlinha = 1;
+    char c = fgetc(arq);
+    char gravar;
+    char linha1[10], linha2[10];
+    
+    while(!feof(arq)){
+        if(numlinha==1080){
+            sleep(3);
+            system("clear");
+        }
+        printf("%c", c);
+        c = fgetc(arq);
+        numlinha++;
+    }
+    fclose(arq);
+    
+    char resposta;
+    printf("Digite 'P' quando estiver preparado: ");
+    scanf(" %c", &resposta);
+    
+    
+    
+    if(resposta == 'P' || resposta == 'p'){
+        system("clear");
+        arq = fopen("arquivoUsuario.txt", "w");
+        if(arq == NULL){
+            printf("Erro na abertura do arquivo");
+            exit(1);
+        }
+        for(int i=0; i<10; i++){
+            scanf(" %c", &gravar);
+            fputc(gravar, arq);
+        }
+        fclose(arq);
+    }
+    
+    mus1 = fopen("musica1.txt", "r");
+    mus2 = fopen("musica2.txt", "r");
+    mus3 = fopen("musica3.txt", "r");
+    arqUsuario = fopen("arquivoUsuario.txt", "r");
+    
+    if (fgets(linha2, sizeof(linha2), arqUsuario) == NULL) {
+        printf("Erro ao ler o arquivo do usuário.\n");
+        return 1;
+    }
+    
+    if (fgets(linha1, sizeof(linha1), mus1) != NULL) {
+        if (strcmp(linha1, linha2) == 0)
+            printf("As primeiras linhas da música 1 são iguais.\n");
+    }
+        
+    if (fgets(linha1, sizeof(linha1), mus2) != NULL) {
+        if (strcmp(linha1, linha2) == 0)
+            printf("As primeiras linhas da música 2 são iguais.\n");
+    }
+        
+    if (fgets(linha1, sizeof(linha1), mus3) != NULL) {
+        if (strcmp(linha1, linha2) == 0)
+            printf("As primeiras linhas da música 3 são iguais.\n");
+    }
+
+    fclose(mus1);
+    fclose(mus2);
+    fclose(mus3);
+    fclose(arqUsuario);
+    
+    return 0;
+}

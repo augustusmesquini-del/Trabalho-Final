@@ -1,0 +1,58 @@
+
+Bem-vindo ao "Piano Rescue"!
+ ____________________________________
+|\                                    \
+| \                                    \
+|  \____________________________________\
+|  |                                    |
+|  |                                    |
+|  |                                    |
+|  |  ________________________________  |
+|  | |                                | |
+|   \ \________________________________\ \  
+|  \ ||\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\| |     
+|  |\  ,--------------------------------  |
+|  ||| |                               || |
+ \ ||| |                               || |
+  \'|| |-----------\\-\\---------------|| |
+    \|_|                               \|_|
+------------------------------------------------
+
+A sua tarefa é ajudar o pianista a lembrar da melodia de sua música.
+Ele estava indo para uma orquestra quando bateu a cabeça e esqueceu de como eram suas músicas...
+Cabe a você tocar as notas na ordem correta para ajudá-lo a combater a amnésia e chegar a tempo de apresentar no palco!
+
+RRRRRRRRRRRRRRRRR        EEEEEEEEEEEEEEEEEEEEEE             GGGGGGGGGGGGG     RRRRRRRRRRRRRRRRR                       AAA                       SSSSSSSSSSSSSSS 
+R::::::::::::::::R       E::::::::::::::::::::E          GGG::::::::::::G     R::::::::::::::::R                     A:::A                    SS:::::::::::::::S
+R::::::RRRRRR:::::R      E::::::::::::::::::::E        GG:::::::::::::::G     R::::::RRRRRR:::::R                   A:::::A                  S:::::SSSSSS::::::S
+RR:::::R     R:::::R     EE::::::EEEEEEEEE::::E       G:::::GGGGGGGG::::G     RR:::::R     R:::::R                 A:::::::A                 S:::::S     SSSSSSS
+  R::::R     R:::::R       E:::::E       EEEEEE      G:::::G       GGGGGG       R::::R     R:::::R                A:::::::::A                S:::::S            
+  R::::R     R:::::R       E:::::E                  G:::::G                     R::::R     R:::::R               A:::::A:::::A               S:::::S            
+  R::::RRRRRR:::::R        E::::::EEEEEEEEEE        G:::::G                     R::::RRRRRR:::::R               A:::::A A:::::A               S::::SSSS         
+  R:::::::::::::RR         E:::::::::::::::E        G:::::G    GGGGGGGGGG       R:::::::::::::RR               A:::::A   A:::::A               SS::::::SSSSS    
+  R::::RRRRRR:::::R        E:::::::::::::::E        G:::::G    G::::::::G       R::::RRRRRR:::::R             A:::::A     A:::::A                SSS::::::::SS  
+  R::::R     R:::::R       E::::::EEEEEEEEEE        G:::::G    GGGGG::::G       R::::R     R:::::R           A:::::AAAAAAAAA:::::A                  SSSSSS::::S 
+  R::::R     R:::::R       E:::::E                  G:::::G        G::::G       R::::R     R:::::R          A:::::::::::::::::::::A                      S:::::S
+  R::::R     R:::::R       E:::::E       EEEEEE      G:::::G       G::::G       R::::R     R:::::R         A:::::AAAAAAAAAAAAA:::::A                     S:::::S
+RR:::::R     R:::::R     EE::::::EEEEEEEE:::::E       G:::::GGGGGGGG::::G     RR:::::R     R:::::R        A:::::A             A:::::A        SSSSSSS     S:::::S
+R::::::R     R:::::R     E::::::::::::::::::::E        GG:::::::::::::::G     R::::::R     R:::::R       A:::::A               A:::::A       S::::::SSSSSS:::::S
+R::::::R     R:::::R     E::::::::::::::::::::E          GGG::::::GGG:::G     R::::::R     R:::::R      A:::::A                 A:::::A      S:::::::::::::::SS 
+RRRRRRRR     RRRRRRR     EEEEEEEEEEEEEEEEEEEEEE             GGGGGG   GGGG     RRRRRRRR     RRRRRRR     AAAAAAA                   AAAAAAA      SSSSSSSSSSSSSSS   
+    
+    
+    -Decifrar a nota que irá aparecer na tela e tocar a tecla referente à ela.
+    -Tocar uma tecla de cada vez.
+    -As teclas vão do "s" ao "l" na horizontal do teclado, representando uma oitava completa, indo de dó a dó.
+    -Para vencer, o jogador deve acertar toda a sequência de notas. Então trate de não errar!
+    
+
+
+______  ______   _____  ______    ___   ______    ___   ______   _____   ___    ___    ___  
+| ___ \ | ___ \ |  ___| | ___ \  / _ \  | ___ \  / _ \  |  _  \ |  _  | |__ \  |__ \  |__ \ 
+| |_/ / | |_/ / | |__   | |_/ / / /_\ \ | |_/ / / /_\ \ | | | | | | | |    ) |    ) |    ) |
+|  __/  |    /  |  __|  |  __/  |  _  | |    /  |  _  | | | | | | | | |   / /    / /    / / 
+| |     | |\ \  | |___  | |     | | | | | |\ \  | | | | | |/ /  \ \_/ /  |_|    |_|    |_|  
+\_|     \_| \_| \____/  \_|     \_| |_/ \_| \_| \_| |_/ |___/    \___/   (_)    (_)    (_)  
+                                                                                            
+                                                                            
+    
